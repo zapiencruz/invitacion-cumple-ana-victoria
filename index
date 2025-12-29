@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Invitación</title>
+  <style>
+    :root { --r: 20px; }
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: radial-gradient(1200px 800px at 20% 0%, #1a1a1a, #0a0a0a);
+      color:#fff;
+      min-height:100vh;
+      display:flex; justify-content:center; align-items:center;
+      padding:18px;
+    }
+    .card{
+      width:min(560px, 100%);
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: var(--r);
+      padding:18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.45);
+      backdrop-filter: blur(10px);
+    }
+    .hero{
+      border-radius: calc(var(--r) - 6px);
+      padding:16px;
+      background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+      border:1px solid rgba(255,255,255,.10);
+    }
+    h1{ margin:0 0 6px; font-size:22px; letter-spacing:.2px; }
+    .meta{ opacity:.85; font-size:14px; line-height:1.4; }
+    .row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+    .row3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:12px; }
+    .btn{
+      width:100%;
+      padding:12px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.08);
+      color:#fff;
+      font-weight:700;
+      cursor:pointer;
+      transition:.2s transform, .2s background, .2s border;
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.12); }
+    .btn.primary{ background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.22); }
+    .btn.danger{ background: rgba(255,80,80,.14); border-color: rgba(255,80,80,.35); }
+    .pill{
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.07);
+      font-size:12px; opacity:.9;
+      margin-top:10px;
+    }
+    label{ display:block; font-size:12px; opacity:.85; margin:10px 0 6px; }
+    input, textarea{
+      width:100%;
+      box-sizing:border-box;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.25);
+      color:#fff;
+      padding:12px;
+      outline:none;
+    }
+    textarea{ min-height:90px; resize: vertical; }
+    .footer{
+      margin-top:12px;
+      display:flex; gap:10px; flex-wrap:wrap;
+    }
+    .small{ font-size:12px; opacity:.75; margin-top:10px; line-height:1.4; }
+    .ok{ color:#b8ffcf; }
+    .err{ color:#ffb3b3; }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <div class="hero">
+      <h1>🎉 CUMPLEAÑOS DE NOMBRE AQUÍ</h1>
+      <div class="meta">
+        <div>📅 <b>FECHA AQUÍ</b> • ⏰ <b>HORA AQUÍ</b></div>
+        <div>📍 <b>LUGAR AQUÍ</b></div>
+      </div>
+      <div class="pill">Confirma tu asistencia abajo 👇</div>
+    </div>
+
+    <div class="row">
+      <button class="btn primary" onclick="setRespuesta('CONFIRMO')">✅ Confirmo</button>
+      <button class="btn danger" onclick="setRespuesta('NO PUEDO')">❌ No puedo</button>
+    </div>
+
+    <form id="form" onsubmit="return enviar(event)">
+      <input type="hidden" id="respuesta" value="CONFIRMO" />
+
+      <label>Nombre</label>
+      <input id="nombre" required placeholder="Ej. Gerardo Zapien" />
+
+      <label>WhatsApp (opcional)</label>
+      <input id="whatsapp" placeholder="Ej. 9511234567" inputmode="numeric" />
+
+      <div class="row3">
+        <div>
+          <label>Acompañantes</label>
+          <input id="acompanantes" type="number" min="0" max="10" value="0" />
+        </div>
+        <div>
+          <label>Dress code (opcional)</label>
+          <input id="dress" placeholder="Ej. Casual" />
+        </div>
+        <div>
+          <label>Tipo (opcional)</label>
+          <input id="tipo" placeholder="Ej. Cena / Fiesta" />
+        </div>
+      </div>
+
+      <label>Mensaje (opcional)</label>
+      <textarea id="mensaje" placeholder="¿Algo que deba saber?"></textarea>
+
+      <div style="margin-top:12px;">
+        <button class="btn primary" type="submit">📩 Enviar confirmación</button>
+      </div>
+
+      <div id="status" class="small"></div>
+    </form>
+
+    <div class="footer">
+      <button class="btn" type="button" onclick="abrirMapa()">📍 Ver ubicación</button>
+      <button class="btn" type="button" onclick="addCalendar()">🗓️ Agregar al calendario</button>
+      <button class="btn" type="button" onclick="compartir()">📲 Compartir</button>
+    </div>
+
+    <div class="small">
+      🔒 Tus datos solo se usan para la lista de asistencia.
+    </div>
+  </div>
+
+<script>
+  // 1) PEGA AQUÍ LA URL DE TU GOOGLE APPS SCRIPT (WEB APP)
+  const ENDPOINT = "PEGA_AQUI_TU_URL_DEL_WEB_APP";
+
+  // 2) CONFIGURA ESTOS DATOS DEL EVENTO
+  const EVENT = {
+    title: "Cumpleaños de NOMBRE AQUÍ",
+    details: "Invitación",
+    location: "DIRECCIÓN O REFERENCIA AQUÍ",
+    // Formato: YYYYMMDDTHHMMSSZ (UTC) o sin Z (local). Para evitar líos: usa enlace a Maps y listo.
+    // Si quieres calendar exacto, te lo ajusto con tu zona.
+    // Por ahora lo haremos con Google Calendar link “simple”.
+    startISO: "2026-01-10T19:00:00", // CAMBIA
+    endISO:   "2026-01-10T23:30:00"  // CAMBIA
+  };
+
+  // 3) MAPA: pega un link de Google Maps o usa una búsqueda
+  const MAPS_LINK = "https://www.google.com/maps?q=" + encodeURIComponent(EVENT.location);
+
+  function setRespuesta(val){
+    document.getElementById('respuesta').value = val;
+    const status = document.getElementById('status');
+    status.textContent = "Seleccionaste: " + val;
+    status.className = "small";
+  }
+
+  function abrirMapa(){
+    window.open(MAPS_LINK, "_blank");
+  }
+
+  function addCalendar(){
+    // Link de Google Calendar (web) - funciona en casi todos
+    const start = EVENT.startISO.replace(/[-:]/g,'').slice(0,15);
+    const end = EVENT.endISO.replace(/[-:]/g,'').slice(0,15);
+    const url = "https://calendar.google.com/calendar/render?action=TEMPLATE"
+      + "&text=" + encodeURIComponent(EVENT.title)
+      + "&details=" + encodeURIComponent(EVENT.details)
+      + "&location=" + encodeURIComponent(EVENT.location)
+      + "&dates=" + start + "/" + end;
+    window.open(url, "_blank");
+  }
+
+  async function enviar(e){
+    e.preventDefault();
+    const status = document.getElementById('status');
+    status.textContent = "Enviando...";
+    status.className = "small";
+
+    const payload = {
+      respuesta: document.getElementById('respuesta').value,
+      nombre: document.getElementById('nombre').value.trim(),
+      whatsapp: document.getElementById('whatsapp').value.trim(),
+      acompanantes: document.getElementById('acompanantes').value,
+      mensaje: (document.getElementById('mensaje').value.trim()
+                + (document.getElementById('dress').value.trim() ? " | Dress: " + document.getElementById('dress').value.trim() : "")
+                + (document.getElementById('tipo').value.trim() ? " | Tipo: " + document.getElementById('tipo').value.trim() : "")),
+      userAgent: navigator.userAgent
+    };
+
+    try{
+      const res = await fetch(ENDPOINT, {
+        method:"POST",
+        body: JSON.stringify(payload),
+        headers: { "Content-Type":"text/plain;charset=utf-8" }
+      });
+
+      const data = await res.json().catch(()=>({ok:false}));
+      if(data.ok){
+        status.textContent = "✅ Listo, tu respuesta quedó registrada. ¡Gracias!";
+        status.className = "small ok";
+        document.getElementById('form').reset();
+        document.getElementById('respuesta').value = "CONFIRMO";
+      }else{
+        status.textContent = "⚠️ No se pudo guardar. Intenta otra vez.";
+        status.className = "small err";
+      }
+    }catch(err){
+      status.textContent = "⚠️ Error de conexión. Intenta otra vez.";
+      status.className = "small err";
+    }
+    return false;
+  }
+
+  function compartir(){
+    const text = "Invitación 🎉\nConfirma aquí: " + location.href;
+    if(navigator.share){
+      navigator.share({ title: EVENT.title, text, url: location.href }).catch(()=>{});
+    }else{
+      navigator.clipboard.writeText(location.href);
+      const status = document.getElementById('status');
+      status.textContent = "📋 Link copiado. Pégalo en WhatsApp.";
+      status.className = "small";
+    }
+  }
+</script>
+</body>
+</html>
+
